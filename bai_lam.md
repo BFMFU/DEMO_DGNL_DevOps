@@ -35,8 +35,8 @@ Các hiện tượng dưới đây được chẩn đoán từ cấu hình gốc
 | Hiện tượng và nơi xem | Nguyên nhân | Cách sửa | Kiểm chứng |
 |---|---|---|---|
 | Bước `Test` có thể báo thiếu wrapper hoặc thiếu JDK cho toolchain. | Workflow chạy ở thư mục gốc với Java 11, dự án nằm trong `app/` và cần Java 17. | Cài Temurin 17, chạy wrapper trong `app/`, dùng `git revert` để bật lại test. | `cd app && ./gradlew test` và xem bước `Test` trên Actions. |
-| Bước `Login GHCR` hoặc `Build and push` có thể lỗi xác thực. | Workflow dùng secret riêng `GHCR_TOKEN` và thiếu khai báo quyền ghi package cho token tích hợp. | Dùng `GITHUB_TOKEN` với `contents: read` và `packages: write`. | Push tag `release-1` và xem kết quả trên Actions. |
-| Bước `Build and push` có thể báo thiếu Dockerfile hoặc từ chối tên image có chữ hoa. | Context ở thư mục gốc, tên owner được đưa thẳng vào image reference. | Dùng context `./app` và `docker/metadata-action` để chuẩn hóa tên image và lấy tag Git. | `docker build -t shoplite app`, sau đó kiểm tra `docker pull ghcr.io/bfmfu/shoplite:release-1` khi package đã công khai. |
+| Bước `Login GHCR` hoặc `Build and push` có thể lỗi xác thực. | Workflow dùng secret riêng `GHCR_TOKEN` và thiếu khai báo quyền ghi package cho token tích hợp. | Dùng `GITHUB_TOKEN` với `contents: read` và `packages: write`. | Push riêng tag `release-2` và xem kết quả trên Actions. |
+| Bước `Build and push` có thể báo thiếu Dockerfile hoặc từ chối tên image có chữ hoa. | Context ở thư mục gốc, tên owner được đưa thẳng vào image reference. | Dùng context `./app` và `docker/metadata-action` để chuẩn hóa tên image và lấy tag Git. | `docker build -t shoplite app`, sau đó kiểm tra `docker pull ghcr.io/bfmfu/shoplite:release-2` khi package đã công khai. |
 
 ### Nhật ký dùng AI
 
