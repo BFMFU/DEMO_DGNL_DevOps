@@ -1,32 +1,48 @@
-# Hệ thống "production" của ShopLite: proxy Nginx -> app -> PostgreSQL.
-# Báo cáo từ vận hành: "docker compose up" không lên được, sửa chỗ này thì chỗ khác hỏng.
 name: shoplite-prod
 
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: shoplite
       POSTGRES_USER: shoplite
-      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in junior/.env}
     volumes:
       - prod-db:/var/lib/postgresql/data
+    healthcheck:
+      # The temporary initialization server only accepts Unix socket connections.
+      test: ["CMD-SHELL", "PGPASSWORD=\"$${POSTGRES_PASSWORD}\" psql -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\" -v ON_ERROR_STOP=1 -qc 'SELECT 1'"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
 
   app:
     build: ../app
+    restart: unless-stopped
     environment:
-      DB_HOST: localhost
+      DB_HOST: db
       DB_NAME: shoplite
       DB_USER: shoplite
-      DB_PASSWORD: ${DB_PASSWORD}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in junior/.env}
       APP_VERSION: prod
-    ports:
-      - "8080:8080"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
 
   proxy:
     image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
     ports:
       - "8080:80"
     volumes:
