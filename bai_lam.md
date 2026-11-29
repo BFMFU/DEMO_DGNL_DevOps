@@ -35,8 +35,8 @@ Các hiện tượng dưới đây được chẩn đoán từ cấu hình gốc
 | Hiện tượng và nơi xem | Nguyên nhân | Cách sửa | Kiểm chứng |
 |---|---|---|---|
 | Bước `Test` có thể báo thiếu wrapper hoặc thiếu JDK cho toolchain. | Workflow chạy ở thư mục gốc với Java 11, dự án nằm trong `app/` và cần Java 17. | Cài Temurin 17, chạy wrapper trong `app/`, dùng `git revert` để bật lại test. | `cd app && ./gradlew test` và xem bước `Test` trên Actions. |
-| Bước `Login GHCR` hoặc `Build and push` có thể lỗi xác thực. | Workflow dùng secret riêng `GHCR_TOKEN` và thiếu khai báo quyền ghi package cho token tích hợp. | Dùng `GITHUB_TOKEN` với `contents: read` và `packages: write`. | Push riêng tag `release-2` và xem kết quả trên Actions. |
-| Bước `Build and push` có thể báo thiếu Dockerfile hoặc từ chối tên image có chữ hoa. | Context ở thư mục gốc, tên owner được đưa thẳng vào image reference. | Dùng context `./app` và `docker/metadata-action` để chuẩn hóa tên image và lấy tag Git. | `docker build -t shoplite app`, sau đó kiểm tra `docker pull ghcr.io/bfmfu/shoplite:release-2` khi package đã công khai. |
+| Bước `Login GHCR` hoặc `Build and push` có thể lỗi xác thực. | Workflow dùng secret riêng `GHCR_TOKEN` và thiếu khai báo quyền ghi package cho token tích hợp. | Dùng `GITHUB_TOKEN` với `contents: read` và `packages: write`. | Push riêng tag `release-3` và xem kết quả trên Actions. |
+| Bước `Build and push` có thể báo thiếu Dockerfile hoặc từ chối tên image có chữ hoa. | Context ở thư mục gốc, tên owner được đưa thẳng vào image reference. | Dùng context `./app` và `docker/metadata-action` để chuẩn hóa tên image và lấy tag Git. | `docker build -t shoplite app`, sau đó chạy `docker pull ghcr.io/bfmfu/shoplite:release-3`. |
 
 ### Nhật ký dùng AI
 
@@ -45,3 +45,4 @@ Các hiện tượng dưới đây được chẩn đoán từ cấu hình gốc
 | Đọc đề và thực hiện khoảng 70% phần Intern/Fresher, 80% phần Junior. | Merge, giữ cả hai dòng changelog, revert commit tắt test, bỏ theo dõi `.env`, bổ sung script, Dockerfile và CI. | Giữ các thay đổi trên trong phiên có AI hỗ trợ. Để trống các ô sinh viên tự làm ở mốc 1. |
 | Cùng yêu cầu, áp dụng cho cấu hình Junior. | Dùng DNS `db`, sửa cổng Nginx, thêm healthcheck và điều kiện khởi động. | Kiểm tra bằng truy vấn qua TCP để tránh báo healthy trong giai đoạn khởi tạo tạm. Bỏ cổng công bố của `app` để tránh xung đột. |
 | Cùng yêu cầu, áp dụng cho pipeline phát hành. | Sửa JDK, thư mục làm việc, quyền GHCR và Docker build context. | Giữ bước chạy test trước build và push. Dùng token tích hợp để bỏ phụ thuộc vào secret GHCR riêng. |
+| Kiểm chứng script và bản build trên Docker Desktop. | Kiểm tra chạy lặp, số lần restart, dung lượng image và user trong container. | Dùng lại container `db-thu` để lần gọi thứ hai không làm gián đoạn khởi tạo PostgreSQL. Chỉ chép JRE 17 vào Alpine để giảm dung lượng từ 365 MB còn 307 MB. |
