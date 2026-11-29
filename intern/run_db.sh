@@ -2,7 +2,8 @@
 set -eu
 
 if docker container inspect db-thu >/dev/null 2>&1; then
-  docker container rm -f db-thu >/dev/null
+  docker container start db-thu
+  exit 0
 fi
 
 # Keep the container mount path unchanged when running in Git Bash on Windows.
